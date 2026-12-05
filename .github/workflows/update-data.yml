@@ -2,7 +2,7 @@ name: Update price data
 
 on:
   schedule:
-    - cron: "41 1 * * *"   # 毎日 10:41 JST（Bitstamp日次データの更新後）
+    - cron: "41 1 * * *"   # 毎日 10:41 JST（前日分の日足が確定したあと）
   workflow_dispatch:
 
 permissions:
@@ -19,6 +19,7 @@ jobs:
       - name: Build data snapshots
         run: python3 scripts/build_data.py
       - name: Commit if changed
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

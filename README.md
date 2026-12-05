@@ -42,13 +42,12 @@ python3 -m http.server 8000
 
 | 用途 | ソース | 備考 |
 |---|---|---|
-| 過去の価格（ライブ） | [rcaljouw/btc-price-history](https://github.com/rcaljouw/btc-price-history)（Bitstamp日次、GitHub Actionsで毎日更新）の raw CSV | APIキー不要・CORS可。単一取引所の終値 |
-| 過去の価格（予備） | 同梱 `data/btc-usd-daily.json` | 上記CSVのスナップショット |
+| 過去の価格 | [Bitstamp 公開API](https://www.bitstamp.net/api/)（`/api/v2/ohlc/btcusd/` 日足）→ GitHub Actions が毎日 `data/btc-usd-daily.json` に保存 | APIキー不要。単一取引所の終値（2011-08〜） |
 | いまの価格・24h変動 | CoinGecko `simple/price`（無料・キー不要） | レート制限あり（目安：数十回/分） |
 | いまの価格（予備） | Coinbase Exchange `products/BTC-USD/stats` | JPYは為替換算 |
 | USD/JPY・USD/KRW | 同梱（FRB H.10、datasets/exchange-rates）＋ Frankfurter（ECB）で直近補完 | 休日は直前営業日レート |
 
-取得の優先順：ライブ → 同梱スナップショット（実データ、日付を明示）→ デモ（架空と明示）。
+過去の価格はこのサイト自身の `data/` だけを読みます（外部への依存は GitHub Actions のロボットが毎日1回取りに行くときだけ）。いまの価格はライブAPI、取れなければ最新終値、どちらもなければデモ（架空と明示）。
 
 ## 実装済み
 

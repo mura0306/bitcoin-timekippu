@@ -2,8 +2,6 @@
 {
 /* ===== 設定 ===== */
 const API = {
-  btcCsv: 'https://raw.githubusercontent.com/rcaljouw/btc-price-history/main/data/btc-usd-daily.csv',
-  btcCsvPage: 'https://github.com/rcaljouw/btc-price-history',
   coingecko: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,jpy,krw&include_24hr_change=true&include_last_updated_at=true',
   coinbase: 'https://api.exchange.coinbase.com/products/BTC-USD/stats',
   fng: 'https://api.alternative.me/fng/?limit=0&format=json',
@@ -61,7 +59,6 @@ async function fetchT(url, ms) {
   finally { clearTimeout(t); }
 }
 const getJSON = async (u, ms) => (await fetchT(u, ms)).json();
-const getText = async (u, ms) => (await fetchT(u, ms)).text();
 
 /* ===== 状態 ===== */
 const st = {
@@ -71,20 +68,6 @@ const st = {
 let D = null, R = null;
 
 /* ===== データ読み込み ===== */
-function parseCsv(txt) {
-  const lines = txt.trim().split(/\r?\n/); const head = lines.shift().split(',');
-  const di = head.indexOf('date'), ci = head.indexOf('close');
-  let start = null, prev = null; const close = [];
-  for (const ln of lines) {
-    const p = ln.split(','); const ms = t0(p[di]); const v = +p[ci];
-    if (!isFinite(v) || !isFinite(ms)) continue;
-    if (start == null) start = ms;
-    else while (ms - prev > DAY) { close.push(close[close.length - 1]); prev += DAY; }
-    close.push(v); prev = ms;
-  }
-  if (close.length < 365) throw new Error('short');
-  return { start, close };
-}
 
 function makeDemo(reason) {
   let s = 20240521; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
@@ -108,10 +91,9 @@ async function load() {
   try { [snap, fxs] = await Promise.all([getJSON('data/btc-usd-daily.json', 8000), getJSON('data/usd-fx-daily.json', 8000)]); } catch (e) { }
   try { fngj = await getJSON('data/fng-daily.json', 6000); } catch (e) { }
 
-  // 価格履歴：自分のリポジトリのデータ（毎日自動更新）が新しければそれを使う → 古ければ元データのCSV → 古いままのスナップショット
+  // 価格履歴：このサイトの data/（GitHub Actions が毎日 Bitstamp から直接取得）。3日以上古ければ「同梱データ」と表示する
   let hist = null, histSrc = null;
   if (snap && t0(snap.end) >= todayMs() - 3 * DAY) { hist = { start: t0(snap.start), close: snap.close }; histSrc = { k: 'srcAuto', url: snap.sourceUrl, live: true, end: t0(snap.end) }; }
-  if (!hist) try { hist = parseCsv(await getText(API.btcCsv, 9000)); histSrc = { k: 'srcLive', url: API.btcCsvPage, live: true, end: hist.start + (hist.close.length - 1) * DAY }; } catch (e) { }
   if (!hist && snap) { hist = { start: t0(snap.start), close: snap.close }; histSrc = { k: 'srcSnap', url: snap.sourceUrl, live: false, end: t0(snap.end) }; }
   if (!hist) return makeDemo('demoErr');
 
