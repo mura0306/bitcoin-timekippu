@@ -10,6 +10,9 @@ i18n.js                 文言辞書（日本語・英語・韓国語）
 app.js                  ロジック（データ取得・同価格帯検索・チャート・リンク生成）
 data/btc-usd-daily.json BTC/USD 日次終値スナップショット（2011-08-18〜）
 data/usd-fx-daily.json  USD/JPY・USD/KRW 日次レート スナップショット
+data/fng-daily.json     恐怖・強欲指数（Alternative.me、2018-02〜）
+og.png                  リンクプレビュー用画像
+.github/workflows/      毎日 data/ を自動更新する GitHub Actions
 scripts/build_data.py   スナップショット再生成（標準ライブラリのみ）
 ```
 
@@ -61,9 +64,16 @@ python3 -m http.server 8000
 - Xシェア（intent）・文章コピー、ユーザー名と設定の localStorage 保存
 - スマホ対応、ダークモード、デモモード（`#demo`）
 
+- シェア用きっぷ画像（ブラウザ内で生成、保存・端末共有・Xポスト）
+- 価格入りURL（`?p=12000000&c=jpy&t=2`）とOGP画像
+- 恐怖・強欲指数（当時といまを比較）、界隈の「強気な声／弱気な声」検索
+- #あの日のわたし 企画（当時の自分の投稿URLを貼って引用ポスト）
+- GitHub Actions で価格・為替・指数を毎日自動更新（サイトは自分のリポジトリのデータを優先して読む）
+- Content-Security-Policy で読み込み先を制限
+
 ## 未実装（将来の拡張）
 
-シェア用画像生成、人生イベントのチャート表示、未来の自分への手紙、ローカル写真の撮影日抽出、Googleフォト/カレンダー/GitHub/Nostr 連携、Bitcoin Wrapped、韓国語・英語のネイティブチェック。
+価格ごとの動的OGP画像、人生イベントのチャート表示、未来の自分への手紙、ローカル写真の撮影日抽出、Googleフォト/カレンダー/GitHub/Nostr 連携、Bitcoin Wrapped、韓国語・英語のネイティブチェック。
 
 ## 既知の制約
 
