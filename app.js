@@ -226,9 +226,8 @@ function links(sMs, eMs, cMs, price) {
   return {
     self: u ? [
       [t('lSelfAll'), xs(`from:${u}${rng}`)],
-      [t('lSelfImg'), xs(`from:${u} filter:images${rng}`)],
       [t('lSelfBtc'), xs(`from:${u} (${KW_BTC[lang]})${rng}`)],
-      [t('lSelfVid'), xs(`from:${u} filter:videos${rng}`)],
+      [t('lSelfImg'), xs(`from:${u} filter:images${rng}`)],
     ] : null,
     scene: [
       [t('lJp'), xs(`(ビットコイン OR BTC) lang:ja min_faves:30${rng}`, true), 'X'],
