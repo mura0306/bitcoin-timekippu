@@ -180,6 +180,12 @@ function windowOf(g) {
 }
 const Q_BTC = { ja: 'ビットコイン', en: 'bitcoin', ko: '비트코인' };
 const HL = { ja: 'ja', en: 'en', ko: 'ko' };
+// 「自分のビットコインの話」用キーワード（表示言語ごと）
+const KW_BTC = {
+  ja: 'ビットコイン OR bitcoin OR BTC OR sats OR ライトニング OR lightning',
+  en: 'bitcoin OR BTC OR sats OR lightning',
+  ko: '비트코인 OR bitcoin OR BTC OR sats OR 라이트닝 OR lightning',
+};
 function links(sMs, eMs, cMs) {
   const since = iso(sMs), until = iso(eMs + DAY); // X の until は指定日を含まない
   const rng = ` since:${since} until:${until}`;
@@ -194,7 +200,7 @@ function links(sMs, eMs, cMs) {
     self: u ? [
       [t('lSelfAll'), xs(`from:${u}${rng}`)],
       [t('lSelfImg'), xs(`from:${u} filter:images${rng}`)],
-      [t('lSelfBtc'), xs(`from:${u} (ビットコイン OR 비트코인 OR bitcoin OR BTC OR ₿ OR sats OR ライトニング OR lightning)${rng}`)],
+      [t('lSelfBtc'), xs(`from:${u} (${KW_BTC[lang]})${rng}`)],
       [t('lSelfVid'), xs(`from:${u} filter:videos${rng}`)],
     ] : null,
     scene: [
