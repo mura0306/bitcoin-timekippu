@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ビットコインタイムきっぷ｜同じ値段だった、あの日へ</title>
 <meta name="description" content="ビットコインのいまの価格と同じ値段だった過去の日を探して、当時の自分の投稿や世の中のできごとをふり返るタイムマシン。">
+<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com https://api.coingecko.com https://api.exchange.coinbase.com https://api.frankfurter.dev https://api.alternative.me; base-uri 'self'; form-action 'none'"><!--/CSP-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ビットコインタイムきっぷ">
+<meta property="og:title" content="ビットコインタイムきっぷ｜同じ値段だった、あの日へ">
+<meta property="og:description" content="いまのBTC価格と同じ値段だった過去の日へ。当時の自分の投稿や世の中をふり返ろう。">
+<meta property="og:url" content="https://mura0306.github.io/bitcoin-timekippu/">
+<meta property="og:image" content="https://mura0306.github.io/bitcoin-timekippu/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Gowun+Dodum&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -104,7 +112,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
       <p class="now-m small" id="now-m"></p>
       <div class="share">
         <a class="btn pri" id="share-x" href="https://x.com/" target="_blank" rel="noopener" data-i="shareX">Xでシェア</a>
-        <button class="btn" id="share-copy" type="button" data-i="copy">文章をコピー</button>
+        <button class="btn" id="share-img" type="button" data-i="makeImg">きっぷ画像をつくる</button>
       </div>
     </div>
     <div class="ticket" id="hero-ticket">
@@ -218,6 +226,8 @@ input[type=text]:focus,select:focus{border-color:var(--accent);outline:none}
 .ph-up .tk-main{background:var(--upbg)}.ph-down .tk-main{background:var(--downbg)}.ph-flat .tk-main{background:var(--flatbg)}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--paper)}
+.tag.fg{background:var(--paper);border:1.5px solid currentColor}.fg0{color:#c2362c}.fg1{color:#e2774c}.fg2{color:#8a819f}.fg3{color:#1f9e8a}.fg4{color:#0b7a5c}
+:root[data-theme=dark] .fg0,:root[data-theme=dark] .fg1{color:#ff9b8f}:root[data-theme=dark] .fg3,:root[data-theme=dark] .fg4{color:#5fe0c4}
 .tag.up{color:var(--up)}.tag.down{color:var(--down)}.tag.flat{color:var(--flat)}.tag.b{background:var(--ink);color:var(--bg)}
 .tk h3{margin:8px 0 0;font-size:24px;line-height:1.2;font-weight:900}.tk h3 small{font-size:14px;color:var(--accent)}
 .ago{margin:2px 0 0}.ago b{font-size:28px;color:var(--accent)}
@@ -251,6 +261,12 @@ input[type=text]:focus,select:focus{border-color:var(--accent);outline:none}
 .more-d summary span:last-child::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .more-d[open] summary span:last-child::after{transform:rotate(-135deg) translateY(-1px)}
 .more-d .dl{padding:8px 0 2px}
+.lk-sub{margin:10px 0 2px;font-size:12px;font-weight:700;color:var(--sub)}
+.qf{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.qf p{margin:0 0 6px;font-size:13px;font-weight:700}
+.qf .row input{flex:1 1 180px;min-height:44px}
+.qf a[aria-disabled=true]{opacity:.4;pointer-events:none}
+.tk-ft .acts{display:flex;gap:2px;align-items:center}
 .tk-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 18px 10px;font-size:14px}
 .tk-ft label{display:inline-flex;gap:6px;align-items:center;min-height:40px;font-weight:700;cursor:pointer}
 .tk-ft input{width:20px;height:20px;accent-color:var(--accent)}
@@ -271,9 +287,54 @@ input[type=text]:focus,select:focus{border-color:var(--accent);outline:none}
     <p class="small" id="ongoing" style="margin:0 0 12px"></p>
     <div class="grid" id="list"></div>
     <div class="more"><button class="btn" id="morebtn" type="button" hidden>もっと見る</button></div>
-    <details class="rule small"><summary data-i="ruleSum">判定のしくみ</summary><p data-i="rule1"></p><p data-i="rule2"></p></details>
+    <details class="rule small"><summary data-i="ruleSum">判定のしくみ</summary><p data-i="rule1"></p><p data-i="rule2"></p><p data-i="ruleFg"></p></details>
   </div>
 </section>
+
+<style>
+.camp{background:var(--ink);color:var(--bg)}
+.camp h2{font-size:clamp(26px,4vw,40px)}
+.camp .lead{color:inherit;opacity:.85}
+.steps{list-style:none;margin:18px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps li{background:color-mix(in srgb,var(--bg) 10%,var(--ink));border-radius:18px;padding:16px 18px;counter-increment:s;font-weight:700}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--band);color:#2e2548;margin-bottom:8px;font-family:Fredoka,sans-serif}
+.steps span{display:block;font-weight:500;font-size:14px;opacity:.85;margin-top:2px}
+.camp .btn{background:var(--band);color:#2e2548;border-color:var(--band);box-shadow:none}
+@media(max-width:720px){.steps{grid-template-columns:minmax(0,1fr)}}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(20,14,35,.6);display:grid;place-items:center;padding:16px}
+.mbox{position:relative;background:var(--paper);border-radius:22px;padding:20px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.mbox h3{margin:0 0 10px;font-size:20px}
+.mbox img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 4px 16px var(--shadow);background:var(--bg);aspect-ratio:1200/630}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mclose{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:22px;cursor:pointer}
+</style>
+<section class="band camp" aria-labelledby="cm-h">
+  <div class="in">
+    <h2 id="cm-h" data-i="campH">#あの日のわたし</h2>
+    <p class="lead" data-i="campLead"></p>
+    <ol class="steps">
+      <li><b data-i="campS1">きっぷの「じぶん」をひらく</b><span data-i="campS1d"></span></li>
+      <li><b data-i="campS2">投稿のURLをコピー</b><span data-i="campS2d"></span></li>
+      <li><b data-i="campS3">貼って引用ポスト</b><span data-i="campS3d"></span></li>
+    </ol>
+    <a class="btn" id="camp-see" href="https://x.com/" target="_blank" rel="noopener" data-i="campSee">みんなの投稿を見る</a>
+  </div>
+</section>
+
+<div class="modal" id="imgm" hidden role="dialog" aria-modal="true" aria-labelledby="imgm-h">
+  <div class="mbox">
+    <h3 id="imgm-h" data-i="imgH">きっぷ画像</h3>
+    <img id="imgm-img" alt="">
+    <p class="small" data-i="imgHint" style="margin:10px 0 0"></p>
+    <div class="mrow">
+      <a class="btn pri" id="imgm-dl" href="#" download="bitcoin-timekippu.png" data-i="imgSave">画像を保存</a>
+      <button class="btn" id="imgm-share" type="button" hidden data-i="imgShare">端末で共有</button>
+      <a class="btn" id="imgm-x" href="https://x.com/" target="_blank" rel="noopener" data-i="imgX">Xにポスト</a>
+      <button class="btn" id="imgm-copy" type="button" data-i="copy">文章をコピー</button>
+    </div>
+    <button class="mclose" id="imgm-close" type="button" aria-label="close">×</button>
+  </div>
+</div>
 
 <style>
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}

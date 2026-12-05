@@ -2,16 +2,19 @@
 """価格スナップショット（data/*.json）を作り直すスクリプト。標準ライブラリのみ。
 使い方: python3 scripts/build_data.py
 - BTC/USD 日次終値: https://github.com/rcaljouw/btc-price-history (Bitstampの公開APIから毎日自動更新)
+- Fear & Greed Index: https://alternative.me/crypto/fear-and-greed-index/ （2018-02〜）
 - USD/JPY・USD/KRW 日次レート: https://github.com/datasets/exchange-rates (FRB H.10 由来)
 """
 import csv, io, json, datetime as dt, urllib.request, pathlib
 
 BTC_URL = "https://raw.githubusercontent.com/rcaljouw/btc-price-history/main/data/btc-usd-daily.csv"
 FX_URL = "https://raw.githubusercontent.com/datasets/exchange-rates/main/data/daily.csv"
+FNG_URL = "https://api.alternative.me/fng/?limit=0&format=json"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data"
 
 def get(url):
-    with urllib.request.urlopen(url, timeout=60) as r:
+    req = urllib.request.Request(url, headers={"User-Agent": "bitcoin-timekippu-data-bot"})
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode()
 
 def main():
@@ -47,6 +50,21 @@ def main():
             rate = table.get(d.isoformat(), rate); rates.append(rate); d += dt.timedelta(days=1)
         out[c] = rates
     (OUT / "usd-fx-daily.json").write_text(json.dumps(out, separators=(",", ":")))
+    # Fear & Greed Index（alternative.me）。取得できなければ既存ファイルを残す
+    try:
+        rows = json.loads(get(FNG_URL))["data"]
+        vals = {dt.datetime.fromtimestamp(int(r["timestamp"]), dt.timezone.utc).date(): int(r["value"]) for r in rows}
+        d0, d1 = min(vals), max(vals)
+        arr, d = [], d0
+        while d <= d1:
+            arr.append(vals.get(d)); d += dt.timedelta(days=1)
+        (OUT / "fng-daily.json").write_text(json.dumps({
+            "source": "Alternative.me Crypto Fear & Greed Index",
+            "sourceUrl": "https://alternative.me/crypto/fear-and-greed-index/",
+            "start": d0.isoformat(), "end": d1.isoformat(), "value": arr}, separators=(",", ":")))
+        print("FNG", d0, "→", d1)
+    except Exception as e:
+        print("FNG skipped:", e)
     print("BTC", start, "→", prev, len(closes), "days / FX →", last_fx)
 
 if __name__ == "__main__":

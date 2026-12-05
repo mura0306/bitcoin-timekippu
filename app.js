@@ -6,6 +6,7 @@ const API = {
   btcCsvPage: 'https://github.com/rcaljouw/btc-price-history',
   coingecko: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,jpy,krw&include_24hr_change=true&include_last_updated_at=true',
   coinbase: 'https://api.exchange.coinbase.com/products/BTC-USD/stats',
+  fng: 'https://api.alternative.me/fng/?limit=0&format=json',
   frankfurter: from => `https://api.frankfurter.dev/v1/${from}..?base=USD&symbols=JPY,KRW`,
 };
 const PHASE_DAYS = 30, PHASE_TH = 0.10, MERGE_GAP = 2, MAX_CMP = 3;
@@ -13,6 +14,12 @@ const CURS = ['jpy', 'usd', 'krw'], FXC = { jpy: 'JPY', krw: 'KRW' }, SYM = { us
 const LOC = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR' };
 const EX = { jpy: '12,000,000', usd: '80,000', krw: '110,000,000' };
 const DEMO_FX = { jpy: 145, krw: 1300 };
+const SITE = 'https://mura0306.github.io/bitcoin-timekippu/';
+const TAG = { ja: '#ビットコインタイムきっぷ', en: '#BitcoinTimeTicket', ko: '#비트코인타임티켓' };
+const CAMP = { ja: '#あの日のわたし', en: '#ThatDayMe', ko: '#그날의나' };
+const fgCls = v => v < 25 ? 0 : v < 45 ? 1 : v <= 55 ? 2 : v <= 75 ? 3 : 4;
+const fgText = v => v == null ? '' : `${t('fg' + fgCls(v))} ${v}`;
+const fgTag = v => v == null ? '' : `<span class="tag fg fg${fgCls(v)}" title="${esc(t('fgName'))}">${esc(fgText(v))}</span>`;
 
 /* ===== 小道具 ===== */
 const $ = s => document.querySelector(s);
@@ -91,18 +98,20 @@ function makeDemo(reason) {
   D = {
     mode: 'demo', start, usd, jpy: usd.map(x => x * DEMO_FX.jpy), krw: usd.map(x => x * DEMO_FX.krw),
     now: { usd: last, jpy: last * DEMO_FX.jpy, krw: last * DEMO_FX.krw, ch: { usd: ch, jpy: ch, krw: ch }, at: null, srcK: 'demoNow', label: 'chDay' },
-    histSrc: { k: 'demoSrc', url: null, live: false }, fxK: ['fxDemo'], reasonK: reason,
+    histSrc: { k: 'demoSrc', url: null, live: false }, fxK: ['fxDemo'], reasonK: reason, fng: null,
   };
 }
 
 async function load() {
   if (location.hash === '#demo') return makeDemo();
-  let snap = null, fxs = null;
+  let snap = null, fxs = null, fngj = null;
   try { [snap, fxs] = await Promise.all([getJSON('data/btc-usd-daily.json', 8000), getJSON('data/usd-fx-daily.json', 8000)]); } catch (e) { }
+  try { fngj = await getJSON('data/fng-daily.json', 6000); } catch (e) { }
 
-  // 価格履歴：ライブ（GitHubの日次CSV）→ 同梱スナップショット
+  // 価格履歴：自分のリポジトリのデータ（毎日自動更新）が新しければそれを使う → 古ければ元データのCSV → 古いままのスナップショット
   let hist = null, histSrc = null;
-  try { hist = parseCsv(await getText(API.btcCsv, 9000)); histSrc = { k: 'srcLive', url: API.btcCsvPage, live: true, end: hist.start + (hist.close.length - 1) * DAY }; } catch (e) { }
+  if (snap && t0(snap.end) >= todayMs() - 3 * DAY) { hist = { start: t0(snap.start), close: snap.close }; histSrc = { k: 'srcAuto', url: snap.sourceUrl, live: true, end: t0(snap.end) }; }
+  if (!hist) try { hist = parseCsv(await getText(API.btcCsv, 9000)); histSrc = { k: 'srcLive', url: API.btcCsvPage, live: true, end: hist.start + (hist.close.length - 1) * DAY }; } catch (e) { }
   if (!hist && snap) { hist = { start: t0(snap.start), close: snap.close }; histSrc = { k: 'srcSnap', url: snap.sourceUrl, live: false, end: t0(snap.end) }; }
   if (!hist) return makeDemo('demoErr');
 
@@ -144,7 +153,17 @@ async function load() {
     const dch = a => a[n - 1] / a[n - 2] - 1;
     now = { usd: usd[n - 1], jpy: jpy[n - 1], krw: krw[n - 1], ch: { usd: dch(usd), jpy: dch(jpy), krw: dch(krw) }, at: null, srcK: histSrc.k, url: histSrc.url, label: 'chDay', closeDay: hist.start + (n - 1) * DAY };
   }
-  D = { mode, start: hist.start, usd, jpy, krw, now, histSrc, fxK };
+  // 恐怖・強欲指数：自分のリポジトリ → Alternative.me のAPI
+  let fng = null;
+  if (fngj && fngj.value) fng = { start: t0(fngj.start), v: fngj.value };
+  if (!fng || fng.start + (fng.v.length - 1) * DAY < todayMs() - 3 * DAY) try {
+    const rows = (await getJSON(API.fng, 6000)).data; const m = {};
+    for (const x of rows) m[iso(+x.timestamp * 1000)] = +x.value;
+    const ks = Object.keys(m).sort(); const st0 = t0(ks[0]), v = [];
+    for (let ms = st0; ms <= t0(ks[ks.length - 1]); ms += DAY) v.push(m[iso(ms)] ?? null);
+    fng = { start: st0, v };
+  } catch (e) { }
+  D = { mode, start: hist.start, usd, jpy, krw, now, histSrc, fxK, fng };
 }
 
 /* ===== 検索 ===== */
@@ -165,12 +184,15 @@ function search(P, cur, tol) {
     x.post = best + PHASE_DAYS < n && a[best + PHASE_DAYS] ? a[best + PHASE_DAYS] / a[best] - 1 : null;
     x.phase = x.pre == null ? 'flat' : x.pre > PHASE_TH ? 'up' : x.pre < -PHASE_TH ? 'down' : 'flat';
     x.ongoing = x.e >= n - 1 - MERGE_GAP;
+    x.fg = D.mode === 'demo' ? null : fgAt(D.start + best * DAY);
   }
   const past = groups.filter(x => !x.ongoing);
   if (past.length) { past[0].first = true; past[past.length - 1].latest = true; }
   return { P, cur, tol, past, ongoing: groups.find(x => x.ongoing) || null, n };
 }
 const msOf = i => D.start + i * DAY;
+function fgAt(ms) { const f = D && D.fng; if (!f) return null; const i = Math.round((ms - f.start) / DAY); return i >= 0 && i < f.v.length ? f.v[i] : null; }
+function fgNow() { const f = D && D.fng; if (!f) return null; for (let i = f.v.length - 1; i >= 0 && i >= f.v.length - 4; i--) if (f.v[i] != null && f.start + i * DAY >= todayMs() - 3 * DAY) return f.v[i]; return null; }
 const target = () => st.target != null ? st.target : D.now[st.cur];
 
 /* ===== リンク生成 ===== */
@@ -180,13 +202,18 @@ function windowOf(g) {
 }
 const Q_BTC = { ja: 'ビットコイン', en: 'bitcoin', ko: '비트코인' };
 const HL = { ja: 'ja', en: 'en', ko: 'ko' };
+const MOOD = {
+  ja: { bull: '(ビットコイン OR BTC) (ガチホ OR 買い増し OR 爆上げ OR 最高値) lang:ja', bear: '(ビットコイン OR BTC) (終わった OR 暴落 OR バブル OR 詐欺 OR 損切り) lang:ja' },
+  en: { bull: '(bitcoin OR btc) (hodl OR "buy the dip" OR moon OR ATH) lang:en min_faves:50', bear: '(bitcoin OR btc) (crash OR bubble OR scam OR "is dead") lang:en min_faves:50' },
+  ko: { bull: '(비트코인 OR BTC) (존버 OR 추매 OR 떡상 OR 신고가) lang:ko', bear: '(비트코인 OR BTC) (폭락 OR 떡락 OR 거품 OR 사기 OR 손절) lang:ko' },
+};
 // 「自分のビットコインの話」用キーワード（表示言語ごと）
 const KW_BTC = {
   ja: 'ビットコイン OR bitcoin OR BTC OR sats OR ライトニング OR lightning',
   en: 'bitcoin OR BTC OR sats OR lightning',
   ko: '비트코인 OR bitcoin OR BTC OR sats OR 라이트닝 OR lightning',
 };
-function links(sMs, eMs, cMs) {
+function links(sMs, eMs, cMs, price) {
   const since = iso(sMs), until = iso(eMs + DAY); // X の until は指定日を含まない
   const rng = ` since:${since} until:${until}`;
   const xs = (q, top) => `https://x.com/search?q=${encodeURIComponent(q)}&src=typed_query${top ? '' : '&f=live'}`;
@@ -208,6 +235,11 @@ function links(sMs, eMs, cMs) {
       [t('lEn'), xs(`(bitcoin OR btc) lang:en min_faves:300${rng}`, true), 'X'],
       [t('lKo'), xs(`(비트코인 OR BTC) lang:ko min_faves:10${rng}`, true), 'X'],
     ],
+    mood: [
+      [t('lBull'), xs(MOOD[lang].bull + rng, true), t('nBull')],
+      [t('lBear'), xs(MOOD[lang].bear + rng, true), t('nBear')],
+    ],
+    ctx: { d: jpDate(cMs), p: price },
     news: [
       [t('lNews'), gn(Q_BTC[lang], HL[lang]), 'Google'],
       lang === 'en' ? [t('lNewsEn'), gn(Q_BTC.ja, 'ja'), 'Google'] : [t('lNewsEn'), gn('bitcoin', 'en'), 'Google'],
@@ -233,9 +265,21 @@ function linkBlock(L) {
 let lkSeq = 0; const LKS = new Map();
 function panelHtml(L, k) {
   if (k === 'self' && !L.self) return `<p class="hint">${esc(t('lkSelfHint'))}</p><button type="button" class="link" data-setuser>${esc(t('setUser'))}</button>`;
-  const arr = k === 'self' ? L.self : k === 'scene' ? L.scene : L.news;
-  return `<p class="lk-r">${esc(L.range)}</p><ul class="lk-l">${arr.map(([x, u, n]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(x)}</span>${n ? `<small>${esc(n)}</small>` : ''}<i aria-hidden="true">↗</i></a></li>`).join('')}</ul>`;
+  const ul = arr => `<ul class="lk-l">${arr.map(([x, u, n]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(x)}</span>${n ? `<small>${esc(n)}</small>` : ''}<i aria-hidden="true">↗</i></a></li>`).join('')}</ul>`;
+  const head = `<p class="lk-r">${esc(L.range)}</p>`;
+  if (k === 'scene') return head + `<p class="lk-sub">${esc(t('lkByMood'))}</p>${ul(L.mood)}<p class="lk-sub">${esc(t('lkByCountry'))}</p>${ul(L.scene)}`;
+  if (k === 'self') return head + ul(L.self) + (L.ctx.p != null ? `<div class="qf"><p>${esc(t('qfH'))}</p><div class="row"><input type="text" inputmode="url" data-qurl placeholder="${esc(t('qfPh'))}" aria-label="${esc(t('qfH'))}" spellcheck="false" autocapitalize="off"><a class="mini" data-qgo aria-disabled="true" target="_blank" rel="noopener" href="#" data-ctx="${esc(JSON.stringify(L.ctx))}" style="display:inline-flex;align-items:center;text-decoration:none">${esc(t('qfGo'))}</a></div></div>` : '');
+  return head + ul(L.news);
 }
+document.addEventListener('input', e => {
+  const inp = e.target.closest('[data-qurl]'); if (!inp) return;
+  const a = inp.parentNode.querySelector('[data-qgo]');
+  const m = inp.value.trim().match(/^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d{5,25})/);
+  if (!m) { a.setAttribute('aria-disabled', 'true'); a.href = '#'; return; }
+  const c = JSON.parse(a.dataset.ctx), url = `https://x.com/${m[1]}/status/${m[2]}`;
+  a.setAttribute('aria-disabled', 'false');
+  a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(t('quoteText', { p: fmt(c.p), d: c.d }) + '\n' + url);
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('.tile');
   if (b) {
@@ -271,7 +315,8 @@ function renderHero() {
     const ms = msOf(last.rep);
     $('#ht-d').innerHTML = `${esc(jpDate(ms))}<small>${esc(t('yuki'))}</small>`;
     $('#ht-a').innerHTML = tE('agoHero', { n: nloc(elapsed(ms)), ym: ymText(ms) });
-    $('#ht-f').textContent = t('htCount', { n: R.past.length });
+    const fn = fgNow();
+    $('#ht-f').textContent = last.fg != null && fn != null ? t('fgHero', { a: fgText(last.fg), b: fgText(fn) }) : t('htCount', { n: R.past.length });
   } else {
     $('#ht-d').textContent = t('htNone');
     $('#ht-a').textContent = R.ongoing ? t('htNoneOngoing', { d: jpDate(msOf(R.ongoing.s)) }) : t('htNoneAll');
@@ -280,9 +325,9 @@ function renderHero() {
   const txt = last
     ? t('shareHit', { who: custom ? t('shareCustomWho', { p: fmt(R.P) }) : t('shareNowWho', { p: fmt(v) }), d: jpDate(msOf(last.rep)), n: nloc(elapsed(msOf(last.rep))) })
     : t('shareMiss', { p: fmt(R.P) });
-  const url = /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.href) ? location.href.split('#')[0] : '';
+  const url = shareUrl();
   $('#share-x').href = 'https://x.com/intent/post?text=' + encodeURIComponent(txt + (url ? '\n' + url : ''));
-  $('#share-copy').dataset.text = txt + (url ? '\n' + url : '');
+  shareText = txt + (url ? '\n' + url : '');
 }
 
 /* ===== 描画：チャート ===== */
@@ -386,7 +431,7 @@ function selectDay(i) {
   const a = D[st.cur], ms = msOf(i);
   const pre = i >= PHASE_DAYS ? a[i] / a[i - PHASE_DAYS] - 1 : null;
   const w = st.win === 'period' ? 0 : +st.win;
-  const L = links(ms - w * DAY, ms + w * DAY, ms);
+  const L = links(ms - w * DAY, ms + w * DAY, ms, a[i]);
   $('#sel').innerHTML = `<div class="lhd" style="margin-bottom:6px"><div><p class="tk-k">${esc(t('selK'))}</p><h3>${esc(jpDate(ms))}　<span class="num">${esc(fmt(a[i]))}</span></h3>
     <p class="small" style="margin:2px 0 0">${esc(t('selMeta', { n: nloc(elapsed(ms)), ym: ymText(ms), p: pct(pre) }))}</p></div>
     <div class="chips"><button type="button" id="sel-go">${esc(t('selGo'))}</button><button type="button" id="sel-x">${esc(t('close'))}</button></div></div>${linkBlock(L)}`;
@@ -400,11 +445,11 @@ function visible() {
   return st.sortNew ? arr.slice().reverse() : arr;
 }
 function card(g) {
-  const ms = msOf(g.rep), L = links(...windowOf(g), ms), on = st.cmp.includes(g.rep);
+  const ms = msOf(g.rep), L = links(...windowOf(g), ms, g.price), on = st.cmp.includes(g.rep);
   const days = g.e - g.s + 1;
   return `<article class="tk ph-${g.phase}${st.focus === g.rep ? ' hl' : ''}" id="g${g.rep}">
     <div class="tk-main">
-      <div class="tags"><span class="tag ${g.phase}">${esc(t(g.phase))}</span>${g.first ? `<span class="tag b">${esc(t('firstB'))}</span>` : ''}${g.latest ? `<span class="tag b">${esc(t('latestB'))}</span>` : ''}</div>
+      <div class="tags"><span class="tag ${g.phase}">${esc(t(g.phase))}</span>${g.first ? `<span class="tag b">${esc(t('firstB'))}</span>` : ''}${g.latest ? `<span class="tag b">${esc(t('latestB'))}</span>` : ''}${fgTag(g.fg)}</div>
       <h3>${esc(jpDate(ms))} <small>${esc(t('yuki'))}</small></h3>
       <p class="ago">${tE('agoCard', { n: nloc(elapsed(ms)), ym: ymText(ms) })}</p>
       <details class="more-d"><summary><span class="num">${esc(fmt(g.price))}</span><span>${esc(t('detail'))}</span></summary>
@@ -416,7 +461,7 @@ function card(g) {
       </dl></details>
     </div>
     <div class="tk-stub">${linkBlock(L)}</div>
-    <div class="tk-ft"><label><input type="checkbox" data-cmp="${g.rep}"${on ? ' checked' : ''}> ${esc(t('compare'))}</label><button class="link" type="button" data-go="${g.rep}">${esc(t('toChart'))}</button></div>
+    <div class="tk-ft"><label><input type="checkbox" data-cmp="${g.rep}"${on ? ' checked' : ''}> ${esc(t('compare'))}</label><span class="acts"><button class="link" type="button" data-img="${g.rep}">${esc(t('toImg'))}</button><button class="link" type="button" data-go="${g.rep}">${esc(t('toChart'))}</button></span></div>
   </article>`;
 }
 function renderList() {
@@ -454,8 +499,8 @@ function spark(g) {
 function renderCmp() {
   const gs = st.cmp.map(r => R.past.find(g => g.rep === r)).filter(Boolean);
   $('#cmp').innerHTML = gs.length ? gs.map(g => {
-    const ms = msOf(g.rep), L = links(...windowOf(g), ms);
-    return `<div class="cc ph-${g.phase}"><div class="hd2 tk-main"><span class="tag ${g.phase}">${esc(t(g.phase))}</span><h3>${esc(jpDate(ms))}</h3>
+    const ms = msOf(g.rep), L = links(...windowOf(g), ms, g.price);
+    return `<div class="cc ph-${g.phase}"><div class="hd2 tk-main"><div class="tags"><span class="tag ${g.phase}">${esc(t(g.phase))}</span>${fgTag(g.fg)}</div><h3>${esc(jpDate(ms))}</h3>
       <p class="small" style="margin:0">${esc(t('ago2', { n: nloc(elapsed(ms)) }))} · <span class="num">${esc(fmt(g.price))}</span></p></div>
       ${spark(g)}<p class="small" style="margin:2px 18px 0">${esc(t('spark'))}</p>
       <div class="bd"><dl class="dl num"><div><dt>${esc(t('dPre'))}</dt><dd>${esc(pct(g.pre))}</dd></div><div><dt>${esc(t('dPost'))}</dt><dd>${esc(pct(g.post))}</dd></div></dl>${linkBlock(L)}</div></div>`;
@@ -469,6 +514,7 @@ function applyLang() {
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('[data-ia]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ia)));
   $('#lang').value = lang;
+  $('#camp-see').href = `https://x.com/search?q=${encodeURIComponent(CAMP[lang] + ' ' + TAG[lang])}&src=typed_query&f=live`;
   priceLabel();
   if (D) renderAll();
 }
@@ -479,7 +525,7 @@ function priceLabel() {
 function renderSrc() {
   const S = D.histSrc, a = (u, x) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x)}</a>` : esc(x);
   $('#src').innerHTML = D.mode === 'demo' ? esc(t(S.k)) :
-    `${esc(t('ftPast'))}: ${a(S.url, t(S.k))} (${esc(jpDate(D.start))} – ${esc(jpDate(msOf(D.usd.length - 1)))})<br>${esc(t('ftNow'))}: ${a(D.now.url, nowSrc())}<br>${esc(D.fxK.map(k => t(k)).join(''))}`;
+    `${esc(t('ftPast'))}: ${a(S.url, t(S.k))} (${esc(jpDate(D.start))} – ${esc(jpDate(msOf(D.usd.length - 1)))})<br>${esc(t('ftNow'))}: ${a(D.now.url, nowSrc())}<br>${esc(D.fxK.map(k => t(k)).join(''))}${D.fng ? '<br>' + `<a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">${esc(t('fgSrc'))}</a>` : ''}`;
   const dl = $('#demo-link'); dl.textContent = D.mode === 'demo' ? t('demoBack') : t('demoGo'); dl.href = D.mode === 'demo' ? '#' : '#demo';
 }
 function renderAll() {
@@ -495,7 +541,7 @@ function run() {
   st.show = 24; st.focus = null;
   renderHero(); renderList(); renderCmp(); drawChart();
   $('#f-price').value = Math.round(target()).toLocaleString('en-US');
-  priceLabel();
+  priceLabel(); syncUrl();
 }
 function setTarget(v) { st.target = v; st.cmp = []; run(); }
 
@@ -564,15 +610,112 @@ $('#auto-cmp').addEventListener('click', () => {
   renderList(); renderCmp();
 });
 $('#clr-cmp').addEventListener('click', () => { st.cmp = []; st.cmpNone = false; if (R) { renderList(); renderCmp(); } });
-$('#share-copy').addEventListener('click', async e => {
+
+window.addEventListener('hashchange', () => { if (location.hash === '#demo' || (D && D.mode === 'demo')) location.reload(); });
+
+
+/* ===== URL（価格・通貨・許容範囲をURLに入れて共有できるように） ===== */
+let shareText = '', pendingP = null;
+const onWeb = () => /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
+function readParams() {
+  const q = new URLSearchParams(location.search);
+  const c = q.get('c'), p = +q.get('p'), tl = +q.get('t');
+  if (CURS.includes(c)) st.cur = c;
+  if (p > 0 && p < 1e13) pendingP = p;
+  if ([0.5, 1, 2, 3, 5, 10].includes(tl)) st.tol = tl;
+}
+function query() {
+  const q = new URLSearchParams();
+  if (st.target != null) { q.set('p', String(Math.round(st.target))); q.set('c', st.cur); }
+  if (st.tol !== 1) q.set('t', String(st.tol));
+  return q.toString();
+}
+function syncUrl() { if (!onWeb()) return; const q = query(); try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { } }
+function shareUrl() { const q = query(); return onWeb() ? location.origin + location.pathname + (q ? '?' + q : '') : SITE + (q ? '?' + q : ''); }
+
+/* ===== きっぷ画像（canvasで生成） ===== */
+const BTC_PATH = 'M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.75 2.084v.006z';
+const FJ = '"Zen Maru Gothic","Gowun Dodum",sans-serif', FN = 'Fredoka,"Zen Maru Gothic","Gowun Dodum",sans-serif';
+const FGC = ['#c2362c', '#e2774c', '#8a819f', '#1f9e8a', '#0b7a5c'];
+function fitFont(ctx, text, maxW, size, weight, fam) {
+  let s = size; do { ctx.font = `${weight} ${s}px ${fam}`; s -= 2; } while (ctx.measureText(text).width > maxW && s > 12); return ctx.measureText(text).width;
+}
+async function drawTicket(g) {
+  try { await Promise.all([`900 72px "Zen Maru Gothic"`, `700 30px "Zen Maru Gothic"`, `600 100px Fredoka`, `400 30px "Gowun Dodum"`].map(f => document.fonts.load(f))); } catch (e) { }
+  const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), ink = '#2e2548', sub = '#6d6488', org = '#ff8a3d', bg = '#ffd96a';
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.35)'; for (const [cx, cy, rr] of [[1120, 40, 120], [90, 600, 90], [640, -30, 60]]) { x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.fill(); }
+  // ticket
+  const tx = 50, ty = 56, tw = 1100, th = 470, sx = 850;
+  x.save(); x.shadowColor = 'rgba(80,50,10,.18)'; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(tx, ty, tw, th, 36); x.fill(); x.restore();
+  x.fillStyle = '#efecff'; x.beginPath(); x.roundRect(sx, ty, tx + tw - sx, th, [0, 36, 36, 0]); x.fill();
+  x.fillStyle = bg; for (const yy of [ty, ty + th]) { x.beginPath(); x.arc(sx, yy, 22, 0, 7); x.fill(); }
+  x.strokeStyle = '#eadfcd'; x.lineWidth = 4; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(sx, ty + 30); x.lineTo(sx, ty + th - 30); x.stroke(); x.setLineDash([]);
+  // left
+  const L0 = 100, LW = sx - L0 - 40;
+  x.textBaseline = 'alphabetic'; x.fillStyle = org; x.font = `700 26px ${FJ}`; x.fillText(t('name'), L0, 122);
+  x.fillStyle = sub; fitFont(x, g ? (st.target != null ? t('imgLabelCustom', { p: fmt(R.P) }) : t('imgLabelNow')) : '', LW, 30, 700, FJ);
+  x.fillText(g ? (st.target != null ? t('imgLabelCustom', { p: fmt(R.P) }) : t('imgLabelNow')) : '', L0, 178);
+  if (g) {
+    const ms = msOf(g.rep), ds = jpDate(ms), yk = t('yuki');
+    x.fillStyle = ink; const dw = fitFont(x, ds, LW - (yk ? 90 : 0), 76, 900, FJ); x.fillText(ds, L0, 268);
+    if (yk) { x.fillStyle = org; x.font = `700 34px ${FJ}`; x.fillText(yk, L0 + dw + 12, 268); }
+    const n = nloc(elapsed(ms)); let cx = L0;
+    x.fillStyle = ink; x.font = `700 34px ${FJ}`; const a1 = t('imgAgo1');
+    if (a1) { x.fillText(a1, cx, 395); cx += x.measureText(a1).width + 14; }
+    x.fillStyle = org; x.font = `600 112px ${FN}`; x.fillText(n, cx, 400); cx += x.measureText(n).width + 12;
+    x.fillStyle = ink; x.font = `700 34px ${FJ}`; x.fillText(t('imgAgo2'), cx, 395);
+    const parts = [`${t('imgThen')} ${fmt(g.price)}`, t(g.phase)]; if (g.fg != null) parts.push(fgText(g.fg));
+    x.fillStyle = sub; const line = parts.join('  ·  '); fitFont(x, line, LW, 28, 700, FJ); x.fillText(line, L0, 468);
+  } else { x.fillStyle = ink; fitFont(x, t('imgNone'), LW, 44, 900, FJ); x.fillText(t('imgNone'), L0, 300); }
+  // stub
+  const cx0 = sx + (tx + tw - sx) / 2;
+  x.save(); x.translate(cx0 - 62, 120); x.scale(124 / 24, 124 / 24); x.fillStyle = '#fff'; x.beginPath(); x.arc(12, 12, 11, 0, 7); x.fill(); x.fillStyle = '#F7931A'; x.fill(new Path2D(BTC_PATH)); x.restore();
+  x.textAlign = 'center'; x.fillStyle = sub; x.font = `700 26px ${FJ}`; x.fillText(t('imgNow'), cx0, 315);
+  x.fillStyle = ink; fitFont(x, fmt(D.now[st.cur]), 250, 44, 600, FN); x.fillText(fmt(D.now[st.cur]), cx0, 366);
+  const fn = fgNow(); if (fn != null && D.mode !== 'demo') { x.fillStyle = FGC[fgCls(fn)]; fitFont(x, fgText(fn), 250, 26, 700, FJ); x.fillText(fgText(fn), cx0, 414); }
+  if (D.mode === 'demo') { x.fillStyle = '#e2574c'; x.font = `700 24px ${FJ}`; x.fillText('DEMO', cx0, 414); }
+  // footer
+  x.textAlign = 'left'; x.fillStyle = ink; x.font = `700 26px ${FN}`; x.fillText(SITE.replace('https://', '').replace(/\/$/, ''), 60, 584);
+  x.textAlign = 'right'; x.font = `700 26px ${FJ}`; x.fillText(TAG[lang], 1140, 584);
+  return c;
+}
+let imgUrl = null, imgFile = null, lastFocus = null;
+async function openImg(g) {
+  lastFocus = document.activeElement;
+  const m = $('#imgm'); m.hidden = false; $('#imgm-close').focus();
+  const cv = await drawTicket(g);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  if (imgUrl) URL.revokeObjectURL(imgUrl);
+  imgUrl = URL.createObjectURL(blob);
+  const name = `bitcoin-timekippu-${g ? iso(msOf(g.rep)) : 'now'}.png`;
+  $('#imgm-img').src = imgUrl; $('#imgm-img').alt = t('imgH');
+  const dl = $('#imgm-dl'); dl.href = imgUrl; dl.download = name;
+  try { imgFile = new File([blob], name, { type: 'image/png' }); $('#imgm-share').hidden = !(navigator.canShare && navigator.canShare({ files: [imgFile] })); } catch (e) { $('#imgm-share').hidden = true; }
+  const txt = g && g !== R.past[R.past.length - 1]
+    ? t('shareHit', { who: st.target != null ? t('shareCustomWho', { p: fmt(R.P) }) : t('shareNowWho', { p: fmt(D.now[st.cur]) }), d: jpDate(msOf(g.rep)), n: nloc(elapsed(msOf(g.rep))) }) + '\n' + shareUrl()
+    : shareText;
+  $('#imgm-x').href = 'https://x.com/intent/post?text=' + encodeURIComponent(txt);
+  $('#imgm-copy').dataset.text = txt;
+}
+function closeImg() { $('#imgm').hidden = true; if (lastFocus) lastFocus.focus(); }
+$('#imgm-close').addEventListener('click', closeImg);
+$('#imgm').addEventListener('click', e => { if (e.target.id === 'imgm') closeImg(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#imgm').hidden) closeImg(); });
+$('#imgm-share').addEventListener('click', async () => { try { await navigator.share({ files: [imgFile], text: $('#imgm-copy').dataset.text }); } catch (e) { } });
+$('#imgm-copy').addEventListener('click', async e => {
   const b = e.currentTarget;
   try { await navigator.clipboard.writeText(b.dataset.text || ''); b.textContent = t('copied'); } catch (err) { b.textContent = t('copyFail'); }
   setTimeout(() => { b.textContent = t('copy'); }, 1800);
 });
-window.addEventListener('hashchange', () => { if (location.hash === '#demo' || (D && D.mode === 'demo')) location.reload(); });
+$('#share-img').addEventListener('click', () => { if (R) openImg(R.past[R.past.length - 1] || null); });
+$('#list').addEventListener('click', e => { const b = e.target.closest('[data-img]'); if (b) openImg(R.past.find(g => g.rep === +b.dataset.img)); });
 
 /* ===== 起動 ===== */
 (async () => {
+  readParams();
   const nl = (navigator.language || 'ja').toLowerCase();
   lang = LS.get('lang', nl.startsWith('ko') ? 'ko' : nl.startsWith('ja') ? 'ja' : nl.startsWith('en') ? 'en' : 'ja');
   if (!I18N[lang]) lang = 'ja';
@@ -582,6 +725,7 @@ window.addEventListener('hashchange', () => { if (location.hash === '#demo' || (
   if (D.now[st.cur] == null) { st.cur = 'usd'; syncSeg(); }
   $('#demo-link').addEventListener('click', ev => { if (D.mode === 'demo') { ev.preventDefault(); location.hash = ''; location.reload(); } });
   renderNotice(); renderSrc();
+  if (pendingP) st.target = pendingP;
   run();
 })();
 }
