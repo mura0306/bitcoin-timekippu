@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ビットコインタイムきっぷ｜同じ値段だった、あの日へ</title>
+<meta name="description" content="ビットコインのいまの価格と同じ値段だった過去の日を探して、当時の自分の投稿や世の中のできごとをふり返るタイムマシン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Gowun+Dodum&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい思い出アルバム。値動きより「時間の経過」を主役に。
+   IDEA: 過去の日付ゆきの「きっぷ」。同じ値段の日＝行き先。
+   PICTURE: 逆回りする₿の時計と、前回の日付ゆきのきっぷ。
+   COLOUR and TYPE: 夕陽イエローの帯・すみれ色の文字・上昇ミント/下落コーラル/横ばいラベンダー。Zen Maru Gothic + Fredoka（数字）。
+   LAYOUT: ヘッダー→いまの価格ときっぷ→きっぷ売り場（条件）→チャート→きっぷ一覧→くらべる→フッター。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8ec,#1b1730);--paper:light-dark(#ffffff,#27213f);--band:light-dark(#ffd96a,#2f2756);
+--ink:light-dark(#2e2548,#f5f0ff);--sub:light-dark(#6d6488,#b9afd6);--line:light-dark(#eadfcd,#3d3560);
+--accent:light-dark(#ff8a3d,#ffc94d);--up:light-dark(#0f9b84,#52d6bd);--down:light-dark(#e2574c,#ff8f86);--flat:light-dark(#7b68d9,#b4a6ff);
+--upbg:light-dark(#e3f7f2,#1f3a3a);--downbg:light-dark(#fde9e6,#43243a);--flatbg:light-dark(#efecff,#302a56);--shadow:light-dark(rgba(80,50,10,.12),rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Fredoka","Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 18px;max-width:68ch}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.small{font-size:13px;color:var(--sub)}
+[hidden]{display:none!important}
+:lang(ko) body{font-family:"Gowun Dodum","Zen Maru Gothic",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--band)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--sub);line-height:1.1;letter-spacing:.06em}
+.logo b{display:block;font-size:22px;font-weight:900;letter-spacing:.02em;line-height:1.2}
+@media(max-width:520px){.logo span{display:none}}.logo span{font-size:13px;color:var(--sub);display:block;line-height:1.2}
+.seg{display:inline-flex;background:var(--paper);border-radius:999px;padding:4px;box-shadow:0 2px 0 var(--shadow)}
+.seg button{border:0;background:none;border-radius:999px;padding:0 16px;min-height:38px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button{padding:0 12px}.langsel{width:auto;min-height:46px;border-radius:999px;border:0;background:var(--paper);padding:0 14px;font-weight:700;font-size:15px;box-shadow:0 2px 0 var(--shadow)}
+@media(max-width:520px){.logo{width:100%}}
+</style>
+<header class="hd">
+  <a class="logo" href="#" aria-label="ビットコインタイムきっぷ">
+    <svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true"><path d="M4 4h36v9a4 4 0 0 0 0 8v9H4v-9a4 4 0 0 0 0-8z" fill="#fff" stroke="#2e2548" stroke-width="2.5" stroke-linejoin="round"/><path d="M29 6v22" stroke="#2e2548" stroke-width="2" stroke-dasharray="2 3"/><g transform="translate(8 9) scale(0.6666666666666666)"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.75 2.084v.006z" fill="#F7931A"/></g></svg>
+    <div><em data-i="nameTop">ビットコイン</em><b data-i="nameMain">タイムきっぷ</b><span data-i="tagline">おなじ値段の、ちがう日へ。</span></div>
+  </a>
+  <div class="seg" role="group" aria-label="表示通貨" data-ia="curLabel">
+    <button id="cur-jpy" data-cur="jpy" aria-pressed="true">JPY</button>
+    <button id="cur-usd" data-cur="usd" aria-pressed="false">USD</button>
+    <button id="cur-krw" data-cur="krw" aria-pressed="false">KRW</button>
+  </div>
+  <select id="lang" class="langsel" aria-label="言語" data-ia="langLabel"><option value="ja">日本語</option><option value="en">English</option><option value="ko">한국어</option></select>
+</header>
+
+<style>
+.notice{margin:0;padding:10px max(5vw,16px);font-size:14px;background:var(--flatbg);border-bottom:1px solid var(--line)}
+.notice.demo{background:var(--down);color:#fff;font-weight:700}
+.notice:empty{display:none}
+</style>
+<p id="notice" class="notice" role="status" data-i="loading">価格データを読み込んでいます…</p>
+
+<style>
+.hero{background:linear-gradient(var(--band),var(--bg))}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+.now-l{font-weight:700;color:var(--sub);margin:0}
+.now-p{font-size:clamp(44px,7.5vw,84px);font-weight:500;line-height:1.05;margin:4px 0 8px;white-space:nowrap}
+.now-c{display:inline-block;font-weight:700;border-radius:999px;padding:2px 12px;background:var(--paper)}
+.now-c.up{color:var(--up)}.now-c.down{color:var(--down)}
+.now-m{margin:10px 0 0}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.ticket{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 120px;background:var(--paper);border-radius:22px;box-shadow:0 10px 30px var(--shadow);overflow:hidden}
+.ticket .main{padding:22px 22px 20px}
+.ticket .stub{border-left:3px dashed var(--line);display:grid;place-items:center;background:var(--flatbg)}
+.ticket::before,.ticket::after{content:"";position:absolute;right:108px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.ticket::before{top:-12px}.ticket::after{bottom:-12px}
+.tk-k{font-size:14px;font-weight:700;color:var(--sub);margin:0}
+.tk-d{font-size:clamp(26px,3.6vw,40px);font-weight:900;line-height:1.15;margin:6px 0 2px}
+.tk-d small{font-size:.5em;color:var(--accent);margin-left:4px}
+.tk-a{margin:8px 0 0;font-size:17px}.tk-a b{font-size:clamp(30px,4.4vw,46px);color:var(--accent);margin:0 2px}
+.tk-f{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;color:var(--sub)}
+.clock .hand{transform-origin:60px 60px;animation:back 9s linear infinite}
+.clock .hand.m{animation-duration:2.2s}
+@keyframes back{to{transform:rotate(-360deg)}}
+@media(max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}.ticket{grid-template-columns:minmax(0,1fr) 84px}.ticket::before,.ticket::after{right:72px}}
+</style>
+<section class="band hero" aria-labelledby="now-l">
+  <div class="in">
+    <div>
+      <p class="now-l" id="now-l">いまのビットコイン</p>
+      <p class="now-p num" id="now-p">—</p>
+      <span class="now-c num" id="now-c">—</span>
+      <p class="now-m small" id="now-m"></p>
+      <div class="share">
+        <a class="btn pri" id="share-x" href="https://x.com/" target="_blank" rel="noopener" data-i="shareX">Xでシェア</a>
+        <button class="btn" id="share-copy" type="button" data-i="copy">文章をコピー</button>
+      </div>
+    </div>
+    <div class="ticket" id="hero-ticket">
+      <div class="main">
+        <p class="tk-k" id="ht-k">前回この値段だったのは</p>
+        <p class="tk-d" id="ht-d">…</p>
+        <p class="tk-a" id="ht-a"></p>
+        <p class="tk-f" id="ht-f"></p>
+      </div>
+      <div class="stub" aria-hidden="true">
+        <svg class="clock" width="96" height="96" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="var(--paper)" stroke="var(--ink)" stroke-width="5"/>
+          <g stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><path d="M60 14v8M60 98v8M14 60h8M98 60h8"/></g>
+          <g transform="translate(45 66) scale(1.25)"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.75 2.084v.006z" fill="#F7931A"/></g>
+          <path class="hand" d="M60 60V30" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+          <path class="hand m" d="M60 60h26" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="5" fill="var(--ink)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ctl{background:var(--paper);border-radius:22px;padding:18px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr);gap:14px;box-shadow:0 2px 0 var(--line)}
+.fld label,.fld .lb{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row input{flex:1 1 140px;width:auto}.row .mini{flex:0 0 auto}
+input[type=text],select{width:100%;min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg)}
+input[type=text]:focus,select:focus{border-color:var(--accent);outline:none}
+.pre{display:flex;align-items:center;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding-left:10px}
+.pre input{border:0;padding-left:2px}.pre:focus-within{border-color:var(--accent)}
+.mini{min-height:46px;border-radius:14px;border:2px solid var(--ink);background:var(--band);font-weight:700;padding:0 12px;cursor:pointer;white-space:nowrap}
+.found{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;animation:pop .45s ease}
+.found .mini{background:var(--band);color:#2e2548;border-color:var(--band)}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}}
+.tk.hl,.ticket.flash{animation:pop .45s ease}
+@media(max-width:1100px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .fld:first-child{grid-column:1/-1}}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" aria-labelledby="ctl-h" style="padding-top:8px">
+  <div class="in">
+    <h2 id="ctl-h" data-i="ctlH">きっぷ売り場</h2>
+    <p class="lead" data-i="ctlLead">行き先の価格をえらぶと、その値段だった過去の日をさがします。好きな価格を入れてもOK。</p>
+    <form class="ctl" id="ctl" autocomplete="off">
+      <div class="fld">
+        <label for="f-price" id="f-price-l">行き先の価格（JPY）</label>
+        <div class="row"><input type="text" id="f-price" inputmode="decimal" placeholder="例：80000"><button class="mini" type="submit" data-i="fSearch">さがす</button><button class="mini" type="button" id="f-now" style="background:var(--paper)" data-i="fNow">いまの価格</button></div>
+      </div>
+      <div class="fld">
+        <label for="f-tol" data-i="fTol">価格の許容範囲</label>
+        <select id="f-tol"><option value="0.5">±0.5%</option><option value="1">±1%</option><option value="2">±2%</option><option value="3">±3%</option><option value="5">±5%</option><option value="10">±10%</option></select>
+      </div>
+      <div class="fld">
+        <label for="f-user" data-i="fUser">あなたのXユーザー名</label>
+        <div class="pre"><span aria-hidden="true">@</span><input type="text" id="f-user" placeholder="username" spellcheck="false" autocapitalize="off"></div>
+      </div>
+      <div class="fld">
+        <label for="f-win" data-i="fWin">リンクの検索期間</label>
+        <select id="f-win"><option value="0" data-i="w0">その日だけ</option><option value="1" data-i="w1">前後1日</option><option value="7" data-i="w7">前後7日</option><option value="30" data-i="w30">前後30日</option><option value="period" data-i="wP">その価格帯にいた期間</option></select>
+      </div>
+    </form>
+    <div class="found" id="found" role="status" aria-live="polite" hidden><span id="found-t"></span><button class="mini" type="button" id="found-go" data-i="seeResults">きっぷを見る ↓</button></div>
+    <p class="small" style="margin:8px 0 0" data-i="lsNote">ユーザー名と設定はこのブラウザ（localStorage）にだけ保存されます。サーバーには送信しません。</p>
+  </div>
+</section>
+
+<style>
+.chart-h{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rng{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rng button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700;cursor:pointer}
+.rng button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rng label{display:inline-flex;gap:6px;align-items:center;min-height:40px;font-weight:700;padding:0 6px;cursor:pointer}
+.card{background:var(--paper);border-radius:22px;padding:12px 8px 6px;box-shadow:0 2px 0 var(--line)}
+.fig{position:relative;height:clamp(300px,42vw,440px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:crosshair;touch-action:pan-y}#ov *{pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-115%);display:none;z-index:2}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:6px 10px 4px;font-size:13px;color:var(--sub)}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sel{margin-top:14px;background:var(--paper);border-radius:22px;padding:18px;border:2px dashed var(--line)}
+.sel:empty{display:none}
+.sel h3{margin:0;font-size:20px}
+</style>
+<section class="band" aria-labelledby="ch-h" style="padding-top:8px">
+  <div class="in">
+    <div class="chart-h">
+      <div><h2 id="ch-h" data-i="chH">ビットコインの歩みと、おなじ値段だった日</h2>
+      <p class="lead" style="margin:0" data-i="chLead">点をタップするとその時期のきっぷへ。線の上のどこかをタップすると、その日をふり返れます。</p></div>
+      <div class="rng" id="rng" role="group" aria-label="表示期間" data-ia="rangeLabel">
+        <button data-r="1y" data-i="r1">1年</button><button data-r="3y" data-i="r3">3年</button><button data-r="5y" data-i="r5">5年</button><button data-r="2020" data-i="r2020">2020〜</button><button data-r="all" aria-pressed="true" data-i="rAll">ぜんぶ</button>
+        <label><input type="checkbox" id="logc" checked> <span data-i="logScale">対数目盛</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fig" id="fig"><svg id="cv" aria-hidden="true"></svg><svg id="ov" role="img" aria-label="ビットコイン価格の長期チャート" data-ia="chartAria"></svg><div class="tip num" id="tip"></div></div>
+      <div class="lg"><span><i style="background:var(--accent)"></i><span data-i="lgTarget">行き先の価格（帯＝許容範囲）</span></span><span><i style="background:var(--up)"></i><span data-i="up">上昇局面</span></span><span><i style="background:var(--down)"></i><span data-i="down">下落局面</span></span><span><i style="background:var(--flat)"></i><span data-i="flat">横ばい</span></span></div>
+    </div>
+    <div class="sel" id="sel"></div>
+  </div>
+</section>
+
+<style>
+.lhd{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.tk{position:relative;background:var(--paper);border-radius:20px;box-shadow:0 6px 18px var(--shadow);display:flex;flex-direction:column;scroll-margin-top:20px;transition:box-shadow .3s}
+.tk.hl{box-shadow:0 0 0 4px var(--accent),0 6px 18px var(--shadow)}
+.tk-main{padding:16px 18px 12px;border-radius:20px 20px 0 0}
+.ph-up .tk-main{background:var(--upbg)}.ph-down .tk-main{background:var(--downbg)}.ph-flat .tk-main{background:var(--flatbg)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--paper)}
+.tag.up{color:var(--up)}.tag.down{color:var(--down)}.tag.flat{color:var(--flat)}.tag.b{background:var(--ink);color:var(--bg)}
+.tk h3{margin:8px 0 0;font-size:24px;line-height:1.2;font-weight:900}.tk h3 small{font-size:14px;color:var(--accent)}
+.ago{margin:2px 0 0}.ago b{font-size:28px;color:var(--accent)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.dl dt{color:var(--sub);font-size:12px}.dl dd{margin:0;font-weight:700;white-space:nowrap}
+.tk-stub{position:relative;border-top:3px dashed var(--line);padding:14px 18px 6px;flex:1}
+.tk-stub::before,.tk-stub::after{content:"";position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.tk-stub::before{left:-11px}.tk-stub::after{right:-11px}
+.lk-h{font-size:12px;font-weight:700;color:var(--sub);margin:6px 0 4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);text-decoration:none;font-size:14px;font-weight:700}
+.pills a:hover{border-color:var(--accent)}
+.pills a .n{font-weight:500;color:var(--sub);font-size:12px;margin-left:4px}
+.hint{font-size:13px;color:var(--sub);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,border-color .2s}
+.tile svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile:hover{border-color:var(--accent)}
+.tile[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lk-panel{margin-top:10px;animation:pop .3s ease}
+.lk-r{margin:0 0 4px;font-size:12px;color:var(--sub)}
+.lk-l{list-style:none;margin:0;padding:0}
+.lk-l li+li{border-top:1px dashed var(--line)}
+.lk-l a{display:flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;font-size:15px}
+.lk-l small{color:var(--sub);font-weight:500;font-size:12px}
+.lk-l i{margin-left:auto;font-style:normal;color:var(--accent)}
+.more-d{margin-top:4px}
+.more-d summary{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;list-style:none;font-weight:700}
+.more-d summary::-webkit-details-marker{display:none}
+.more-d summary span:last-child{font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:4px}
+.more-d summary span:last-child::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.more-d[open] summary span:last-child::after{transform:rotate(-135deg) translateY(-1px)}
+.more-d .dl{padding:8px 0 2px}
+.tk-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 18px 10px;font-size:14px}
+.tk-ft label{display:inline-flex;gap:6px;align-items:center;min-height:40px;font-weight:700;cursor:pointer}
+.tk-ft input{width:20px;height:20px;accent-color:var(--accent)}
+.link{border:0;background:none;text-decoration:underline;cursor:pointer;min-height:40px;font-weight:700}
+.empty{background:var(--paper);border-radius:20px;padding:28px;text-align:center}
+.more{display:flex;justify-content:center;margin-top:18px}
+.rule{margin-top:18px}
+</style>
+<section class="band" aria-labelledby="ls-h" style="background:var(--paper);background:color-mix(in srgb,var(--band) 22%,var(--bg))">
+  <div class="in">
+    <div class="lhd">
+      <div><h2 id="ls-h" data-i="lsH">タイムトラベル</h2><p class="lead" id="ls-sum" style="margin:0"></p></div>
+      <div class="chips" id="flt" role="group" aria-label="絞り込みと並べ替え" data-ia="filterLabel">
+        <button data-p="all" aria-pressed="true" data-i="all">すべて</button><button data-p="up" data-i="up">上昇局面</button><button data-p="down" data-i="down">下落局面</button><button data-p="flat" data-i="flat">横ばい</button>
+        <button data-s="toggle" id="sortb">新しい順</button>
+      </div>
+    </div>
+    <p class="small" id="ongoing" style="margin:0 0 12px"></p>
+    <div class="grid" id="list"></div>
+    <div class="more"><button class="btn" id="morebtn" type="button" hidden>もっと見る</button></div>
+    <details class="rule small"><summary data-i="ruleSum">判定のしくみ</summary><p data-i="rule1"></p><p data-i="rule2"></p></details>
+  </div>
+</section>
+
+<style>
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.cc{background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px var(--shadow)}
+.cc .hd2{padding:14px 18px}.cc .bd{padding:12px 18px 16px}
+.cc svg{display:block;width:100%;height:110px}
+.cc h3{margin:6px 0 0;font-size:22px;font-weight:900}
+.note{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--flatbg);font-size:14px}
+</style>
+<section class="band" aria-labelledby="cp-h">
+  <div class="in">
+    <div class="lhd">
+      <div><h2 id="cp-h" data-i="cpH">おなじ値段、ちがう季節</h2><p class="lead" style="margin:0" data-i="cpLead">きっぷの「くらべる」にチェックすると、最大3つの時期を並べられます。</p></div>
+      <div class="chips"><button id="auto-cmp" type="button" data-i="cpAuto">上昇と下落をくらべる</button><button id="clr-cmp" type="button" data-i="cpClear">クリア</button></div>
+    </div>
+    <div class="cmp" id="cmp"></div>
+    <p class="note" data-i="cpNote">このサイトは投稿やニュースの中身を取得していません。当時の人たちがどんな気持ちだったかは、リンク先の投稿で確かめてみてください。</p>
+  </div>
+</section>
+
+<style>
+.ft{background:var(--ink);color:var(--bg)}
+.ft .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.ft h3{font-size:16px;margin:0 0 6px}.ft p{margin:0 0 8px;font-size:14px;opacity:.9}
+.ft a{color:inherit}
+.me{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.me a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);text-decoration:none;font-weight:700;font-size:14px}
+.promo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;background:color-mix(in srgb,var(--bg) 10%,var(--ink));border-radius:22px;padding:22px}
+.promo h3{font-size:20px}
+.promo .go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#F7931A;color:#17252f;font-weight:700;text-decoration:none;margin-top:4px}
+.tipw{text-align:center}
+.tipw p{color:inherit!important;opacity:1;background:none}
+@media(max-width:760px){.ft .in,.promo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="band ft">
+  <div class="in">
+    <div class="promo">
+      <div>
+        <h3 data-i="ftSS">Sats Support</h3>
+        <p data-i="ftSST"></p>
+        <a class="go" href="https://satssupport.app/" target="_blank" rel="noopener" data-i="ftSSGo">Sats Support を見る</a>
+      </div>
+      <div class="tipw">
+        <div style="display:inline-block;max-width:100%;text-align:center"><p style="color:#596570;margin:0 0 16px;font-size:13px;line-height:1.8" data-i="tipLead">いいなと思ったら応援しよう！</p><a href="https://satssupport.app/t/cCTkRNtkemin" target="_blank" rel="noopener noreferrer" class="support-web-button support-web-white" style="box-sizing:border-box;max-width:100%;font-family:-apple-system,BlinkMacSystemFont,Hiragino Kaku Gothic ProN,Yu Gothic,Meiryo,sans-serif;text-decoration:none;font-size:14px;font-weight:700;line-height:1.5;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 17px;border:1px solid #dce0e3;border-radius:12px;background:#ffffff;color:#17252f;box-shadow:0 3px 10px #17252f06;"><svg class="support-web-mark" width="24" height="24" aria-hidden="true" style="display:block;flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="195.80 43.24 64.02 64.02">
+  <!-- Bitcoin.org community Bitcoin symbol; attribution: BITCOIN-LICENSE.txt -->
+  <path fill="#F7931A" d="m258.845 82.989c-4.274 17.143-21.637 27.576-38.782 23.301-17.138-4.274-27.571-21.638-23.295-38.78 4.272-17.145 21.635-27.579 38.775-23.305 17.144 4.274 27.576 21.64 23.302 38.784z"/>
+  <path  fill="#FFF" d="m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z"/>
+</svg>
+<span data-i="tipBtn">ビットコインで応援する</span></a></div>
+<!-- Copyright (c) 2009-2026 Bitcoin.org
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+      </div>
+    </div>
+    <div>
+      <h3 data-i="ftMe">つくった人</h3>
+      <p data-i="ftMeT"></p>
+      <div class="me"><a href="https://x.com/mura0306" target="_blank" rel="noopener">X @mura0306</a><a href="https://note.com/murap_yacht" target="_blank" rel="noopener">note murap_yacht</a></div>
+    </div>
+    <div>
+      <h3 data-i="ftAbout">このサービスについて</h3><p data-i="ftAboutT"></p>
+      <p><a href="#demo" id="demo-link" data-i="demoGo">デモモードで見る</a></p>
+    </div>
+    <div><h3 data-i="ftSrc">価格データの出典</h3><p id="src">—</p></div>
+    <div><h3 data-i="ftPriv">プライバシー</h3><p data-i="ftPrivT"></p><p data-i="ftGh">GitHub：公開後にリンクを掲載します</p></div>
+  </div>
+</footer>
+
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
