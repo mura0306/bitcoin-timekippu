@@ -59,7 +59,7 @@ const getText = async (u, ms) => (await fetchT(u, ms)).text();
 /* ===== 状態 ===== */
 const st = {
   cur: CURS.includes(LS.get('cur2', 'jpy')) ? LS.get('cur2', 'jpy') : 'jpy', tol: LS.get('tol', 1), win: LS.get('win', '7'), user: LS.get('user', ''),
-  target: null, range: 'all', log: true, phase: 'all', sortNew: true, show: 24, cmp: [], sel: null, focus: null,
+  target: null, range: 'all', log: false, phase: 'all', sortNew: true, show: 24, cmp: [], sel: null, focus: null,
 };
 let D = null, R = null;
 
