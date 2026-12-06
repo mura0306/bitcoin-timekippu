@@ -522,7 +522,8 @@ function run() {
   st.show = 24; st.focus = null;
   renderHero(); renderList(); renderCmp(); drawChart();
   $('#f-price').value = Math.round(target()).toLocaleString('en-US');
-  priceLabel(); syncUrl();
+  priceLabel();
+  $('#ht-back').hidden = st.target == null;
 }
 function setTarget(v) { st.target = v; st.cmp = []; run(); }
 
@@ -559,6 +560,7 @@ $('#ctl').addEventListener('submit', ev => {
   setTarget(v); showFound(true);
 });
 $('#f-now').addEventListener('click', () => { if (D) { setTarget(null); showFound(true); } });
+$('#ht-back').addEventListener('click', () => { if (D) { setTarget(null); showFound(false); } });
 $('#f-tol').addEventListener('change', e => { st.tol = +e.target.value; LS.set('tol', st.tol); if (D) { run(); if (!$('#found').hidden) showFound(false); } });
 $('#f-win').addEventListener('change', e => { st.win = e.target.value; LS.set('win', st.win); if (D) { renderList(); renderCmp(); if (st.sel != null) selectDay(st.sel); } });
 $('#f-user').addEventListener('input', e => {
@@ -611,7 +613,8 @@ function query() {
   if (st.tol !== 1) q.set('t', String(st.tol));
   return q.toString();
 }
-function syncUrl() { if (!onWeb()) return; const q = query(); try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { } }
+// URLの価格は開いたときに1回だけ読み、すぐアドレスバーから消す（開き直したときに古い価格が残らないように）
+function cleanUrl() { if (!onWeb() || !location.search) return; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
 function shareUrl() { const q = query(); return onWeb() ? location.origin + location.pathname + (q ? '?' + q : '') : SITE + (q ? '?' + q : ''); }
 
 /* ===== きっぷ画像（canvasで生成） ===== */
@@ -696,7 +699,7 @@ $('#list').addEventListener('click', e => { const b = e.target.closest('[data-im
 
 /* ===== 起動 ===== */
 (async () => {
-  readParams();
+  readParams(); cleanUrl();
   const nl = (navigator.language || 'ja').toLowerCase();
   lang = LS.get('lang', nl.startsWith('ko') ? 'ko' : nl.startsWith('ja') ? 'ja' : nl.startsWith('en') ? 'en' : 'ja');
   if (!I18N[lang]) lang = 'ja';

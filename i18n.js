@@ -1,6 +1,7 @@
 /* 文言辞書：ja / en / ko。{name} は差し込み。HTMLを含むキーは末尾が _h（固定文言のみ）。 */
 window.I18N = {
 ja: {
+  backNow: '← いまの価格にもどす',
   srcAuto: 'Bitstamp 日足終値（公開APIから毎日自動取得）',
   makeImg: 'きっぷ画像をつくる', imgH: 'きっぷ画像', imgHint: '画像を保存して、Xのポストに添付してね。スマホなら「端末で共有」から直接送れます。', imgSave: '画像を保存', imgShare: '端末で共有', imgX: 'Xにポスト', toImg: '画像',
   imgLabelNow: '前回この値段だったのは', imgLabelCustom: 'BTCが{p}だった日', imgAgo1: 'あれから', imgAgo2: '日', imgThen: '当時', imgNow: 'いま', imgNone: 'この値段は、記録の中で初めてです',
@@ -79,6 +80,7 @@ ja: {
   ymLess: '1か月たらず', ymY: '{n}年', ymM: '{n}か月',
 },
 en: {
+  backNow: '← Back to the current price',
   srcAuto: 'Bitstamp daily closes (fetched daily from its public API)',
   makeImg: 'Make ticket image', imgH: 'Ticket image', imgHint: 'Save the image and attach it to your post. On a phone, “Share” sends it directly.', imgSave: 'Save image', imgShare: 'Share', imgX: 'Post on X', toImg: 'Image',
   imgLabelNow: 'Last time it was this price', imgLabelCustom: 'The day BTC was {p}', imgAgo1: '', imgAgo2: 'days ago', imgThen: 'Then', imgNow: 'Now', imgNone: 'A price never seen before in the record',
@@ -157,6 +159,7 @@ en: {
   ymLess: 'under a month', ymY: '{n}y', ymM: '{n}mo',
 },
 ko: {
+  backNow: '← 현재 가격으로 돌아가기',
   srcAuto: 'Bitstamp 일별 종가 (공개 API에서 매일 자동 수집)',
   makeImg: '티켓 이미지 만들기', imgH: '티켓 이미지', imgHint: '이미지를 저장해서 X 게시물에 첨부하세요. 스마트폰은 “기기로 공유”로 바로 보낼 수 있어요.', imgSave: '이미지 저장', imgShare: '기기로 공유', imgX: 'X에 게시', toImg: '이미지',
   imgLabelNow: '지난번 이 가격이었던 날', imgLabelCustom: 'BTC가 {p}였던 날', imgAgo1: '그로부터', imgAgo2: '일', imgThen: '당시', imgNow: '지금', imgNone: '기록상 처음 보는 가격이에요',
